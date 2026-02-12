@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>弹窗功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .test-section p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #c8e6c9;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ffcdd2;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #bbdefb;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 弹窗功能测试</h1>
+            <p>测试扩展的弹窗功能是否正常工作</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 扩展功能测试</h3>
+            <p>测试扩展的基本功能。</p>
+            
+            <div class="button-group">
+                <button onclick="testToggleFloating()">切换弹窗</button>
+                <button onclick="testOpenFloating()">打开弹窗</button>
+                <button onclick="testCloseFloating()">关闭弹窗</button>
+                <button onclick="checkStatus()">检查状态</button>
+            </div>
+            
+            <div id="status" class="status info">等待测试...</div>
+            <div id="log" class="log" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 日志函数
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const statusDiv = document.getElementById('status');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            if (logDiv) {
+                logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+                logDiv.style.display = 'block';
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+            
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+            
+            console.log(message);
+        }
+        
+        // 测试切换弹窗
+        function testToggleFloating() {
+            log('测试切换弹窗...', 'info');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    chrome.runtime.sendMessage({action: 'toggleFloating'}, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('切换弹窗失败: ' + chrome.runtime.lastError.message, 'error');
+                        } else {
+                            log('切换弹窗请求已发送', 'success');
+                            log('响应: ' + JSON.stringify(response), 'info');
+                        }
+                    });
+                } else {
+                    log('Chrome扩展API不可用', 'error');
+                }
+            } catch (error) {
+                log('测试切换弹窗时出错: ' + error.message, 'error');
+            }
+        }
+        
+        // 测试打开弹窗
+        function testOpenFloating() {
+            log('测试打开弹窗...', 'info');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    chrome.runtime.sendMessage({action: 'openFloating'}, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('打开弹窗失败: ' + chrome.runtime.lastError.message, 'error');
+                        } else {
+                            log('打开弹窗请求已发送', 'success');
+                            log('响应: ' + JSON.stringify(response), 'info');
+                        }
+                    });
+                } else {
+                    log('Chrome扩展API不可用', 'error');
+                }
+            } catch (error) {
+                log('测试打开弹窗时出错: ' + error.message, 'error');
+            }
+        }
+        
+        // 测试关闭弹窗
+        function testCloseFloating() {
+            log('测试关闭弹窗...', 'info');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    chrome.runtime.sendMessage({action: 'closeFloating'}, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('关闭弹窗失败: ' + chrome.runtime.lastError.message, 'error');
+                        } else {
+                            log('关闭弹窗请求已发送', 'success');
+                            log('响应: ' + JSON.stringify(response), 'info');
+                        }
+                    });
+                } else {
+                    log('Chrome扩展API不可用', 'error');
+                }
+            } catch (error) {
+                log('测试关闭弹窗时出错: ' + error.message, 'error');
+            }
+        }
+        
+        // 检查状态
+        function checkStatus() {
+            log('检查扩展状态...', 'info');
+            
+            try {
+                // 检查DOM元素
+                const floatingWindow = document.getElementById('ai-assistant-floating-window');
+                if (floatingWindow) {
+                    log('找到浮动窗口DOM元素', 'success');
+                    log(`显示状态: ${floatingWindow.style.display}`, 'info');
+                    log(`位置: ${floatingWindow.style.position}`, 'info');
+                    log(`z-index: ${floatingWindow.style.zIndex}`, 'info');
+                } else {
+                    log('未找到浮动窗口DOM元素', 'warning');
+                }
+                
+                // 检查全局变量
+                if (window.floatingWindowManager) {
+                    log('floatingWindowManager 存在', 'success');
+                    log(`弹窗可见状态: ${window.floatingWindowManager.isVisible}`, 'info');
+                } else {
+                    log('floatingWindowManager 不存在', 'warning');
+                }
+                
+                if (window.floatingWindow) {
+                    log('floatingWindow 存在', 'success');
+                } else {
+                    log('floatingWindow 不存在', 'warning');
+                }
+                
+                if (window.AIAssistant) {
+                    log('AIAssistant 存在', 'success');
+                } else {
+                    log('AIAssistant 不存在', 'warning');
+                }
+                
+            } catch (error) {
+                log('检查状态时出错: ' + error.message, 'error');
+            }
+        }
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('弹窗功能测试页面已加载', 'success');
+            log('当前URL: ' + window.location.href, 'info');
+            
+            // 检查Chrome扩展API
+            if (typeof chrome !== 'undefined') {
+                log('Chrome扩展API可用', 'success');
+            } else {
+                log('Chrome扩展API不可用', 'warning');
+            }
+        });
+    </script>
+</body>
+</html>

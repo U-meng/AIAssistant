@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI助手扩展测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border-left: 4px solid #4285f4;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #4285f4;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            background: #4285f4;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #3367d6;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+        
+        .log {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .instructions ul {
+            margin-bottom: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI助手扩展测试页面</h1>
+        
+        <div class="instructions">
+            <h4>使用说明：</h4>
+            <ul>
+                <li>确保AI助手扩展已正确安装并启用</li>
+                <li>点击下面的按钮测试扩展功能</li>
+                <li>查看控制台日志获取详细信息</li>
+                <li>按 Ctrl+Shift+Q 或点击扩展图标打开浮动窗口</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h3>扩展功能测试</h3>
+            <div class="button-group">
+                <button onclick="testExtensionStatus()">检查扩展状态</button>
+                <button onclick="openFloatingWindow()">打开浮动窗口</button>
+                <button onclick="toggleFloatingWindow()">切换浮动窗口</button>
+                <button onclick="closeFloatingWindow()">关闭浮动窗口</button>
+            </div>
+            <div id="extension-status" class="status info">等待测试...</div>
+        </div>
+        
+        <div class="test-section">
+            <h3>页面内容获取测试</h3>
+            <div class="button-group">
+                <button onclick="getPageContent()">获取页面内容</button>
+                <button onclick="getSelectedText()">获取选中文本</button>
+            </div>
+            <div id="content-status" class="status info">等待测试...</div>
+            <div id="content-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>标签切换测试</h3>
+            <div class="button-group">
+                <button onclick="testTabSwitching()">测试标签切换</button>
+                <button onclick="clearLogs()">清除日志</button>
+            </div>
+            <div id="tab-status" class="status info">等待测试...</div>
+            <div id="tab-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>控制台日志</h3>
+            <div id="console-log" class="log"></div>
+        </div>
+    </div>
+    
+    <script>
+        let logCount = 0;
+        
+        function addLog(message, type = 'info', section = 'console') {
+            logCount++;
+            const timestamp = new Date().toLocaleTimeString();
+            const logDiv = document.getElementById(section + '-log');
+            const statusDiv = document.getElementById(section + '-status');
+            
+            if (logDiv) {
+                logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+                logDiv.style.display = 'block';
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+            
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+            
+            console.log(`[${section}] ${message}`);
+        }
+        
+        function testExtensionStatus() {
+            addLog('正在检查扩展状态...', 'info', 'extension');
+            
+            if (typeof chrome === 'undefined' || !chrome.runtime) {
+                addLog('Chrome扩展API不可用', 'error', 'extension');
+                return;
+            }
+            
+            try {
+                chrome.runtime.sendMessage({action: 'ping'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('扩展未响应: ' + chrome.runtime.lastError.message, 'error', 'extension');
+                    } else {
+                        addLog('扩展正常运行', 'success', 'extension');
+                    }
+                });
+            } catch (error) {
+                addLog('检查扩展状态时出错: ' + error.message, 'error', 'extension');
+            }
+        }
+        
+        function openFloatingWindow() {
+            addLog('正在打开浮动窗口...', 'info', 'extension');
+            
+            if (typeof chrome === 'undefined' || !chrome.runtime) {
+                addLog('Chrome扩展API不可用', 'error', 'extension');
+                return;
+            }
+            
+            try {
+                chrome.runtime.sendMessage({action: 'openFloating'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('打开浮动窗口失败: ' + chrome.runtime.lastError.message, 'error', 'extension');
+                    } else {
+                        addLog('浮动窗口已打开', 'success', 'extension');
+                    }
+                });
+            } catch (error) {
+                addLog('打开浮动窗口时出错: ' + error.message, 'error', 'extension');
+            }
+        }
+        
+        function toggleFloatingWindow() {
+            addLog('正在切换浮动窗口...', 'info', 'extension');
+            
+            if (typeof chrome === 'undefined' || !chrome.runtime) {
+                addLog('Chrome扩展API不可用', 'error', 'extension');
+                return;
+            }
+            
+            try {
+                chrome.runtime.sendMessage({action: 'toggleFloating'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('切换浮动窗口失败: ' + chrome.runtime.lastError.message, 'error', 'extension');
+                    } else {
+                        addLog('浮动窗口已切换', 'success', 'extension');
+                    }
+                });
+            } catch (error) {
+                addLog('切换浮动窗口时出错: ' + error.message, 'error', 'extension');
+            }
+        }
+        
+        function closeFloatingWindow() {
+            addLog('正在关闭浮动窗口...', 'info', 'extension');
+            
+            if (typeof chrome === 'undefined' || !chrome.runtime) {
+                addLog('Chrome扩展API不可用', 'error', 'extension');
+                return;
+            }
+            
+            try {
+                chrome.runtime.sendMessage({action: 'closeFloating'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('关闭浮动窗口失败: ' + chrome.runtime.lastError.message, 'error', 'extension');
+                    } else {
+                        addLog('浮动窗口已关闭', 'success', 'extension');
+                    }
+                });
+            } catch (error) {
+                addLog('关闭浮动窗口时出错: ' + error.message, 'error', 'extension');
+            }
+        }
+        
+        function getPageContent() {
+            addLog('正在获取页面内容...', 'info', 'content');
+            
+            if (typeof chrome === 'undefined' || !chrome.runtime) {
+                addLog('Chrome扩展API不可用', 'error', 'content');
+                return;
+            }
+            
+            try {
+                chrome.runtime.sendMessage({action: 'getPageContent'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('获取页面内容失败: ' + chrome.runtime.lastError.message, 'error', 'content');
+                    } else if (response && response.content) {
+                        addLog('成功获取页面内容，长度: ' + response.content.length + ' 字符', 'success', 'content');
+                        addLog('内容预览: ' + response.content.substring(0, 100) + '...', 'info', 'content');
+                    } else {
+                        addLog('未获取到页面内容', 'error', 'content');
+                    }
+                });
+            } catch (error) {
+                addLog('获取页面内容时出错: ' + error.message, 'error', 'content');
+            }
+        }
+        
+        function getSelectedText() {
+            const selectedText = window.getSelection().toString();
+            if (selectedText) {
+                addLog('获取到选中文本: "' + selectedText.substring(0, 50) + (selectedText.length > 50 ? '...' : '') + '"', 'success', 'content');
+            } else {
+                addLog('没有选中文本', 'info', 'content');
+            }
+        }
+        
+        function testTabSwitching() {
+            addLog('开始测试标签切换功能...', 'info', 'tab');
+            addLog('请在浮动窗口中点击标签按钮进行测试', 'info', 'tab');
+            addLog('注意：需要先在扩展中打开浮动窗口', 'info', 'tab');
+        }
+        
+        function clearLogs() {
+            document.querySelectorAll('.log').forEach(log => {
+                log.innerHTML = '';
+                log.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.status').forEach(status => {
+                status.textContent = '等待测试...';
+                status.className = 'status info';
+            });
+            
+            addLog('日志已清除', 'info', 'console');
+        }
+        
+        // 重定向控制台日志到页面
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            addLog(args.join(' '), 'info', 'console');
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            addLog(args.join(' '), 'error', 'console');
+        };
+        
+        console.warn = function(...args) {
+            originalConsoleWarn.apply(console, args);
+            addLog(args.join(' '), 'info', 'console');
+        };
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('测试页面加载完成', 'success', 'console');
+            addLog('按 Ctrl+Shift+Q 或点击扩展图标打开浮动窗口', 'info', 'console');
+        });
+        
+        // 监听来自扩展的消息
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+            chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+                addLog('收到来自扩展的消息: ' + JSON.stringify(request), 'info', 'console');
+                sendResponse({received: true});
+            });
+        }
+    </script>
+</body>
+</html>

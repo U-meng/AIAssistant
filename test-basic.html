@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扩展基础测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: #f0f4f8;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #2563eb;
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            color: #64748b;
+        }
+        
+        .test-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .status.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .status.info {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+        
+        .status.warning {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+        
+        .log {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .highlight {
+            background: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #92400e;
+            font-weight: 500;
+        }
+        
+        .test-content {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f9ff;
+            border-radius: 6px;
+            border-left: 4px solid #0ea5e9;
+        }
+        
+        .test-content p {
+            margin: 0 0 10px;
+            color: #0c4a6e;
+        }
+        
+        .test-content ul {
+            margin: 10px 0;
+            padding-left: 20px;
+            color: #0c4a6e;
+        }
+        
+        .test-content li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 AI助手扩展基础测试</h1>
+            <p>验证扩展是否已正确安装和运行</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🚀 第一步：扩展状态检测</h3>
+            <div class="button-group">
+                <button onclick="checkExtensionInstalled()">检测扩展是否安装</button>
+                <button onclick="checkPermissions()">检测权限</button>
+                <button onclick="checkServiceWorker()">检测后台服务</button>
+            </div>
+            <div id="extension-status" class="status info">等待检测扩展状态...</div>
+            <div id="extension-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📨 第二步：消息传递测试</h3>
+            <div class="button-group">
+                <button onclick="testBasicMessaging()">基础消息测试</button>
+                <button onclick="testBackgroundScript()">后台脚本测试</button>
+                <button onclick="testContentScriptPresence()">内容脚本检测</button>
+            </div>
+            <div id="messaging-status" class="status info">等待消息测试...</div>
+            <div id="messaging-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 第三步：弹窗功能测试</h3>
+            <div class="button-group">
+                <button onclick="testToggleFloatingSimple()">简单弹窗测试</button>
+                <button onclick="testOpenFloatingDirect()">直接打开弹窗</button>
+                <button onclick="checkFloatingWindowPresence()">检测弹窗存在</button>
+            </div>
+            <div id="floating-status" class="status info">等待弹窗测试...</div>
+            <div id="floating-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>💡 第四步：问题诊断</h3>
+            <div class="button-group">
+                <button onclick="runFullDiagnostic()">运行完整诊断</button>
+                <button onclick="clearAllLogs()">清除日志</button>
+                <button onclick="showTroubleshooting()">显示故障排除</button>
+            </div>
+            <div id="diagnostic-status" class="status info">等待诊断...</div>
+            <div id="diagnostic-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📝 测试说明</h3>
+            <div class="test-content">
+                <p>这个页面将帮助您诊断AI助手扩展的问题。</p>
+                <p>请按顺序执行以下步骤：</p>
+                <ul>
+                    <li>确保扩展已正确安装并启用</li>
+                    <li>检查扩展是否有所需的权限</li>
+                    <li>验证消息传递是否正常工作</li>
+                    <li>测试弹窗功能</li>
+                    <li>运行完整诊断获取详细信息</li>
+                </ul>
+                <p>如果任何步骤失败，请查看日志中的错误信息。</p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="test-results" class="status info">等待测试结果...</div>
+        </div>
+    </div>
+    
+    <script>
+        // 日志管理器
+        class SimpleLogger {
+            constructor(containerId, statusId) {
+                this.container = document.getElementById(containerId);
+                this.statusElement = document.getElementById(statusId);
+                this.logs = [];
+            }
+            
+            log(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                this.logs.push({ timestamp, message, type });
+                this.render();
+                this.updateStatus(message, type);
+            }
+            
+            error(message) { this.log(message, 'error'); }
+            success(message) { this.log(message, 'success'); }
+            warning(message) { this.log(message, 'warning'); }
+            
+            render() {
+                if (!this.container) return;
+                
+                this.container.style.display = 'block';
+                this.container.innerHTML = this.logs.map(log => 
+                    `<div style="margin-bottom: 6px; padding: 4px 0; border-bottom: 1px solid #374151;">
+                        <span style="color: #9ca3af; margin-right: 8px;">[${log.timestamp}]</span>
+                        <span style="color: ${this.getColor(log.type)}; font-weight: 600;">${log.type.toUpperCase()}</span>
+                        <span style="margin-left: 8px;">${this.escapeHtml(log.message)}</span>
+                    </div>`
+                ).join('');
+                
+                this.container.scrollTop = this.container.scrollHeight;
+            }
+            
+            updateStatus(message, type) {
+                if (!this.statusElement) return;
+                this.statusElement.textContent = message;
+                this.statusElement.className = `status ${type}`;
+            }
+            
+            getColor(type) {
+                const colors = {
+                    info: '#60a5fa',
+                    success: '#34d399',
+                    error: '#f87171',
+                    warning: '#fbbf24'
+                };
+                return colors[type] || '#d1d5db';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            clear() {
+                this.logs = [];
+                if (this.container) {
+                    this.container.innerHTML = '';
+                    this.container.style.display = 'none';
+                }
+            }
+        }
+        
+        // 初始化日志器
+        const extensionLogger = new SimpleLogger('extension-log', 'extension-status');
+        const messagingLogger = new SimpleLogger('messaging-log', 'messaging-status');
+        const floatingLogger = new SimpleLogger('floating-log', 'floating-status');
+        const diagnosticLogger = new SimpleLogger('diagnostic-log', 'diagnostic-status');
+        
+        // 扩展状态检测
+        async function checkExtensionInstalled() {
+            extensionLogger.log('开始检测扩展安装状态...', 'info');
+            
+            try {
+                // 检测chrome对象
+                if (typeof chrome === 'undefined') {
+                    extensionLogger.error('chrome对象未定义 - 扩展可能未安装');
+                    return false;
+                }
+                extensionLogger.success('chrome对象已定义');
+                
+                // 检测chrome.runtime
+                if (!chrome.runtime) {
+                    extensionLogger.error('chrome.runtime未定义');
+                    return false;
+                }
+                extensionLogger.success('chrome.runtime已定义');
+                
+                // 检测扩展ID
+                if (chrome.runtime.id) {
+                    extensionLogger.success(`扩展已安装，ID: ${chrome.runtime.id}`);
+                } else {
+                    extensionLogger.warning('无法获取扩展ID');
+                }
+                
+                // 检测manifest
+                if (chrome.runtime.getManifest) {
+                    const manifest = chrome.runtime.getManifest();
+                    extensionLogger.success(`扩展名称: ${manifest.name}`);
+                    extensionLogger.success(`扩展版本: ${manifest.version}`);
+                }
+                
+                return true;
+                
+            } catch (error) {
+                extensionLogger.error(`扩展检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 权限检测
+        async function checkPermissions() {
+            extensionLogger.log('开始检测扩展权限...', 'info');
+            
+            try {
+                const requiredPermissions = ['storage', 'tabs', 'contextMenus', 'commands'];
+                let allGranted = true;
+                
+                for (const permission of requiredPermissions) {
+                    if (chrome[permission]) {
+                        extensionLogger.success(`权限 ${permission}: 可用`);
+                    } else {
+                        extensionLogger.warning(`权限 ${permission}: 不可用`);
+                        allGranted = false;
+                    }
+                }
+                
+                return allGranted;
+                
+            } catch (error) {
+                extensionLogger.error(`权限检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 后台服务检测
+        async function checkServiceWorker() {
+            extensionLogger.log('开始检测后台服务...', 'info');
+            
+            try {
+                // 尝试ping后台脚本
+                chrome.runtime.sendMessage({ action: 'ping' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        extensionLogger.error(`后台服务无响应: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        extensionLogger.success('后台服务响应正常');
+                        extensionLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+                return true;
+                
+            } catch (error) {
+                extensionLogger.error(`后台服务检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 基础消息测试
+        async function testBasicMessaging() {
+            messagingLogger.log('开始基础消息测试...', 'info');
+            
+            try {
+                const startTime = Date.now();
+                
+                chrome.runtime.sendMessage({ action: 'ping' }, (response) => {
+                    const endTime = Date.now();
+                    const duration = endTime - startTime;
+                    
+                    if (chrome.runtime.lastError) {
+                        messagingLogger.error(`消息发送失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        messagingLogger.success(`消息发送成功 (${duration}ms)`);
+                        messagingLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messagingLogger.error(`消息测试失败: ${error.message}`);
+            }
+        }
+        
+        // 后台脚本测试
+        async function testBackgroundScript() {
+            messagingLogger.log('开始后台脚本测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'getBackgroundStatus' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        messagingLogger.error(`后台脚本无响应: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        messagingLogger.success('后台脚本响应正常');
+                        messagingLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messagingLogger.error(`后台脚本测试失败: ${error.message}`);
+            }
+        }
+        
+        // 内容脚本检测
+        async function testContentScriptPresence() {
+            messagingLogger.log('开始检测内容脚本...', 'info');
+            
+            try {
+                // 尝试向当前标签页发送消息
+                const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+                
+                if (tabs.length === 0) {
+                    messagingLogger.error('未找到活动标签页');
+                    return;
+                }
+                
+                const tabId = tabs[0].id;
+                messagingLogger.log(`向标签页 ${tabId} 发送测试消息...`);
+                
+                chrome.tabs.sendMessage(tabId, { action: 'testContentScript' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        messagingLogger.error(`内容脚本未响应: ${chrome.runtime.lastError.message}`);
+                        messagingLogger.warning('内容脚本可能未注入或注入失败');
+                    } else {
+                        messagingLogger.success('内容脚本响应正常');
+                        messagingLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messagingLogger.error(`内容脚本检测失败: ${error.message}`);
+            }
+        }
+        
+        // 简单弹窗测试
+        async function testToggleFloatingSimple() {
+            floatingLogger.log('开始简单弹窗测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'toggleFloating' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        floatingLogger.error(`弹窗切换失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        floatingLogger.success('弹窗切换请求已发送');
+                        floatingLogger.log(`响应: ${JSON.stringify(response)}`);
+                        
+                        // 延迟检查弹窗
+                        setTimeout(() => {
+                            checkFloatingWindowPresence();
+                        }, 1000);
+                    }
+                });
+                
+            } catch (error) {
+                floatingLogger.error(`弹窗测试失败: ${error.message}`);
+            }
+        }
+        
+        // 直接打开弹窗
+        async function testOpenFloatingDirect() {
+            floatingLogger.log('开始直接打开弹窗测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'openFloating' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        floatingLogger.error(`弹窗打开失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        floatingLogger.success('弹窗打开请求已发送');
+                        floatingLogger.log(`响应: ${JSON.stringify(response)}`);
+                        
+                        // 延迟检查弹窗
+                        setTimeout(() => {
+                            checkFloatingWindowPresence();
+                        }, 1000);
+                    }
+                });
+                
+            } catch (error) {
+                floatingLogger.error(`弹窗测试失败: ${error.message}`);
+            }
+        }
+        
+        // 检测弹窗存在
+        async function checkFloatingWindowPresence() {
+            floatingLogger.log('开始检测弹窗存在...', 'info');
+            
+            try {
+                // 检查DOM中的弹窗元素
+                const floatingWindow = document.getElementById('ai-assistant-floating-window');
+                
+                if (floatingWindow) {
+                    floatingLogger.success('找到浮动窗口DOM元素');
+                    floatingLogger.log(`显示状态: ${floatingWindow.style.display}`);
+                    floatingLogger.log(`位置: ${floatingWindow.style.position}`);
+                    floatingLogger.log(`z-index: ${floatingWindow.style.zIndex}`);
+                } else {
+                    floatingLogger.warning('未找到浮动窗口DOM元素');
+                    floatingLogger.log('弹窗可能未创建或已被关闭');
+                }
+                
+                // 检查全局变量
+                const hasFloatingWindow = typeof window.floatingWindow !== 'undefined';
+                const hasFloatingWindowManager = typeof window.floatingWindowManager !== 'undefined';
+                const hasAIAssistant = typeof window.AIAssistant !== 'undefined';
+                
+                floatingLogger.log(`全局变量状态:`);
+                floatingLogger.log(`  window.floatingWindow: ${hasFloatingWindow ? '存在' : '不存在'}`);
+                floatingLogger.log(`  window.floatingWindowManager: ${hasFloatingWindowManager ? '存在' : '不存在'}`);
+                floatingLogger.log(`  window.AIAssistant: ${hasAIAssistant ? '存在' : '不存在'}`);
+                
+            } catch (error) {
+                floatingLogger.error(`弹窗检测失败: ${error.message}`);
+            }
+        }
+        
+        // 运行完整诊断
+        async function runFullDiagnostic() {
+            diagnosticLogger.log('开始运行完整诊断...', 'info');
+            
+            const tests = [
+                { name: '扩展安装检测', func: checkExtensionInstalled },
+                { name: '权限检测', func: checkPermissions },
+                { name: '后台服务检测', func: checkServiceWorker },
+                { name: '基础消息测试', func: testBasicMessaging },
+                { name: '后台脚本测试', func: testBackgroundScript },
+                { name: '内容脚本检测', func: testContentScriptPresence },
+                { name: '弹窗功能测试', func: testToggleFloatingSimple }
+            ];
+            
+            let passed = 0;
+            let failed = 0;
+            
+            for (const test of tests) {
+                diagnosticLogger.log(`运行测试: ${test.name}...`, 'info');
+                try {
+                    await test.func();
+                    // 简单判断测试结果
+                    const status = diagnosticLogger.statusElement.textContent;
+                    if (status.includes('失败') || status.includes('错误')) {
+                        failed++;
+                        diagnosticLogger.log(`❌ ${test.name}: 失败`, 'error');
+                    } else {
+                        passed++;
+                        diagnosticLogger.log(`✅ ${test.name}: 通过`, 'success');
+                    }
+                } catch (error) {
+                    failed++;
+                    diagnosticLogger.log(`❌ ${test.name}: 异常 - ${error.message}`, 'error');
+                }
+                
+                // 等待一下，让状态更新
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            diagnosticLogger.log(`诊断完成: ${passed}通过, ${failed}失败`, passed > failed ? 'success' : 'error');
+            
+            // 更新结果
+            const resultsDiv = document.getElementById('test-results');
+            if (failed === 0) {
+                resultsDiv.className = 'status success';
+                resultsDiv.textContent = `🎉 所有测试通过！扩展工作正常 (${passed}/${tests.length})`;
+            } else {
+                resultsDiv.className = 'status error';
+                resultsDiv.textContent = `❌ 测试失败 (${passed}通过, ${failed}失败)`;
+            }
+        }
+        
+        // 清除日志
+        function clearAllLogs() {
+            extensionLogger.clear();
+            messagingLogger.clear();
+            floatingLogger.clear();
+            diagnosticLogger.clear();
+            
+            document.getElementById('extension-status').textContent = '日志已清除';
+            document.getElementById('extension-status').className = 'status info';
+            document.getElementById('messaging-status').textContent = '日志已清除';
+            document.getElementById('messaging-status').className = 'status info';
+            document.getElementById('floating-status').textContent = '日志已清除';
+            document.getElementById('floating-status').className = 'status info';
+            document.getElementById('diagnostic-status').textContent = '日志已清除';
+            document.getElementById('diagnostic-status').className = 'status info';
+        }
+        
+        // 显示故障排除信息
+        function showTroubleshooting() {
+            diagnosticLogger.log('故障排除建议：', 'warning');
+            diagnosticLogger.log('1. 确保扩展已正确安装并启用', 'info');
+            diagnosticLogger.log('2. 检查浏览器扩展管理页面是否有错误', 'info');
+            diagnosticLogger.log('3. 尝试重新加载扩展', 'info');
+            diagnosticLogger.log('4. 检查浏览器控制台是否有错误日志', 'info');
+            diagnosticLogger.log('5. 确保扩展有所需的权限', 'info');
+            diagnosticLogger.log('6. 尝试在不同的网页上测试', 'info');
+            diagnosticLogger.log('7. 检查扩展的后台页面控制台', 'info');
+        }
+        
+        // 页面加载完成后运行
+        document.addEventListener('DOMContentLoaded', function() {
+            extensionLogger.log('扩展基础测试页面已加载', 'success');
+            extensionLogger.log(`当前URL: ${window.location.href}`, 'info');
+            extensionLogger.log(`用户代理: ${navigator.userAgent}`, 'info');
+            
+            // 自动运行基础检测
+            setTimeout(() => {
+                checkExtensionInstalled();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

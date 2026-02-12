@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保存配置功能验证测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .test-section p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #c8e6c9;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ffcdd2;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #bbdefb;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+        
+        .status.warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ffe0b2;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+        
+        .config-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .config-display h4 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .config-display pre {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 11px;
+            overflow-x: auto;
+            color: #e0e0e0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ 保存配置功能验证测试</h1>
+            <p>验证扩展的保存配置功能是否正常工作</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 扩展状态检查</h3>
+            <p>检查扩展是否已正确加载和初始化。</p>
+            
+            <div class="button-group">
+                <button onclick="checkExtensionStatus()">检查扩展状态</button>
+                <button onclick="checkFloatingWindow()">检查浮动窗口</button>
+                <button onclick="checkSaveButtons()">检查保存按钮</button>
+                <button onclick="checkChromeStorage()">检查Chrome存储</button>
+            </div>
+            
+            <div id="status" class="status info">等待测试...</div>
+            <div id="log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 保存配置功能测试</h3>
+            <p>测试保存配置功能的完整流程。</p>
+            
+            <div class="button-group">
+                <button onclick="testSaveConfigFlow()">测试保存配置流程</button>
+                <button onclick="testSaveSettingsFlow()">测试保存设置流程</button>
+                <button onclick="testSaveWithEncryption()">测试加密保存</button>
+                <button onclick="testSaveErrorHandling()">测试错误处理</button>
+            </div>
+            
+            <div id="save-status" class="status info">等待测试...</div>
+            <div id="save-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 配置数据查看</h3>
+            <p>查看当前保存的配置数据。</p>
+            
+            <div class="button-group">
+                <button onclick="loadCurrentConfig()">加载当前配置</button>
+                <button onclick="clearConfigData()">清除配置数据</button>
+                <button onclick="exportConfigData()">导出配置数据</button>
+                <button onclick="importConfigData()">导入配置数据</button>
+            </div>
+            
+            <div id="config-status" class="status info">等待测试...</div>
+            <div id="config-display" class="config-display" style="display: none;">
+                <h4>当前配置</h4>
+                <pre id="config-content"></pre>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 扩展消息测试</h3>
+            <p>测试扩展的消息传递功能。</p>
+            
+            <div class="button-group">
+                <button onclick="testExtensionMessages()">测试扩展消息</button>
+                <button onclick="testBackgroundScript()">测试后台脚本</button>
+                <button onclick="testContentScript()">测试内容脚本</button>
+                <button onclick="testFloatingWindow()">测试浮动窗口</button>
+            </div>
+            
+            <div id="message-status" class="status info">等待测试...</div>
+            <div id="message-log" class="log" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 日志函数
+        function log(message, type = 'info', section = 'status') {
+            const logDiv = document.getElementById(section + '-log');
+            const statusDiv = document.getElementById(section);
+            const timestamp = new Date().toLocaleTimeString();
+            
+            if (logDiv) {
+                logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+                logDiv.style.display = 'block';
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+            
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+            
+            console.log(`[${section}] ${message}`);
+        }
+        
+        // 检查扩展状态
+        function checkExtensionStatus() {
+            log('检查扩展状态...', 'info', 'log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    log('Chrome扩展运行时可用', 'success', 'log');
+                    log('扩展ID: ' + chrome.runtime.id, 'info', 'log');
+                    
+                    // 检查manifest
+                    chrome.runtime.getManifest((manifest) => {
+                        log('扩展名称: ' + manifest.name, 'info', 'log');
+                        log('扩展版本: ' + manifest.version, 'info', 'log');
+                    });
+                } else {
+                    log('Chrome扩展运行时不可用', 'error', 'log');
+                }
+            } catch (error) {
+                log('检查扩展状态时出错: ' + error.message, 'error', 'log');
+            }
+        }
+        
+        // 检查浮动窗口
+        function checkFloatingWindow() {
+            log('检查浮动窗口状态...', 'info', 'log');
+            
+            try {
+                // 检查全局变量
+                if (window.floatingWindow) {
+                    log('window.floatingWindow 可用', 'success', 'log');
+                } else {
+                    log('window.floatingWindow 不可用', 'warning', 'log');
+                }
+                
+                // 检查AIAssistant
+                if (window.AIAssistant) {
+                    log('window.AIAssistant 可用', 'success', 'log');
+                    const instance = window.AIAssistant.getInstance();
+                    if (instance) {
+                        log('AIAssistant实例可用', 'success', 'log');
+                    } else {
+                        log('AIAssistant实例不可用', 'warning', 'log');
+                    }
+                } else {
+                    log('window.AIAssistant 不可用', 'error', 'log');
+                }
+                
+            } catch (error) {
+                log('检查浮动窗口时出错: ' + error.message, 'error', 'log');
+            }
+        }
+        
+        // 检查保存按钮
+        function checkSaveButtons() {
+            log('检查保存按钮状态...', 'info', 'log');
+            
+            try {
+                // 检查保存配置按钮
+                const saveConfigBtn = document.getElementById('saveConfig');
+                if (saveConfigBtn) {
+                    log('保存配置按钮存在', 'success', 'log');
+                } else {
+                    log('保存配置按钮不存在', 'error', 'log');
+                }
+                
+                // 检查保存设置按钮
+                const saveSettingsBtn = document.getElementById('saveSettings');
+                if (saveSettingsBtn) {
+                    log('保存设置按钮存在', 'success', 'log');
+                } else {
+                    log('保存设置按钮不存在', 'error', 'log');
+                }
+                
+            } catch (error) {
+                log('检查保存按钮时出错: ' + error.message, 'error', 'log');
+            }
+        }
+        
+        // 检查Chrome存储
+        function checkChromeStorage() {
+            log('检查Chrome存储状态...', 'info', 'log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    log('Chrome同步存储可用', 'success', 'log');
+                    
+                    // 测试存储访问
+                    chrome.storage.sync.get(['config'], (result) => {
+                        if (chrome.runtime.lastError) {
+                            log('存储访问错误: ' + chrome.runtime.lastError.message, 'error', 'log');
+                        } else {
+                            log('存储访问成功', 'success', 'log');
+                            if (result.config) {
+                                log('找到配置数据', 'info', 'log');
+                            } else {
+                                log('未找到配置数据', 'info', 'log');
+                            }
+                        }
+                    });
+                } else {
+                    log('Chrome同步存储不可用', 'error', 'log');
+                }
+            } catch (error) {
+                log('检查Chrome存储时出错: ' + error.message, 'error', 'log');
+            }
+        }
+        
+        // 测试保存配置流程
+        function testSaveConfigFlow() {
+            log('测试保存配置流程...', 'info', 'save-log');
+            
+            try {
+                // 模拟保存配置
+                const testConfig = {
+                    platform: 'openai',
+                    apiKey: 'sk-test123456789',
+                    model: 'gpt-3.5-turbo',
+                    temperature: 0.7,
+                    maxTokens: 1000
+                };
+                
+                log('准备保存测试配置...', 'info', 'save-log');
+                
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.set({config: testConfig}, () => {
+                        if (chrome.runtime.lastError) {
+                            log('保存配置失败: ' + chrome.runtime.lastError.message, 'error', 'save-log');
+                        } else {
+                            log('配置保存成功', 'success', 'save-log');
+                            log('保存的配置: ' + JSON.stringify(testConfig, null, 2), 'info', 'save-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，使用本地存储', 'warning', 'save-log');
+                    localStorage.setItem('test-config', JSON.stringify(testConfig));
+                    log('配置保存成功（本地存储）', 'success', 'save-log');
+                }
+                
+            } catch (error) {
+                log('测试保存配置流程时出错: ' + error.message, 'error', 'save-log');
+            }
+        }
+        
+        // 测试保存设置流程
+        function testSaveSettingsFlow() {
+            log('测试保存设置流程...', 'info', 'save-log');
+            
+            try {
+                // 模拟保存设置
+                const testSettings = {
+                    temperature: 0.8,
+                    maxTokens: 1500,
+                    shortcutKey: 'Q',
+                    enableShortcuts: true,
+                    enableSelection: true,
+                    theme: 'dark',
+                    fontSize: 'medium'
+                };
+                
+                log('准备保存测试设置...', 'info', 'save-log');
+                
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.set({config: {...testSettings}}, () => {
+                        if (chrome.runtime.lastError) {
+                            log('保存设置失败: ' + chrome.runtime.lastError.message, 'error', 'save-log');
+                        } else {
+                            log('设置保存成功', 'success', 'save-log');
+                            log('保存的设置: ' + JSON.stringify(testSettings, null, 2), 'info', 'save-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，使用本地存储', 'warning', 'save-log');
+                    localStorage.setItem('test-settings', JSON.stringify(testSettings));
+                    log('设置保存成功（本地存储）', 'success', 'save-log');
+                }
+                
+            } catch (error) {
+                log('测试保存设置流程时出错: ' + error.message, 'error', 'save-log');
+            }
+        }
+        
+        // 测试加密保存
+        function testSaveWithEncryption() {
+            log('测试加密保存功能...', 'info', 'save-log');
+            
+            try {
+                // 模拟加密保存
+                const sensitiveConfig = {
+                    platform: 'openai',
+                    apiKey: 'sk-sensitive123456789',
+                    model: 'gpt-4'
+                };
+                
+                log('准备保存加密配置...', 'info', 'save-log');
+                
+                // 模拟加密过程
+                const encryptedApiKey = btoa(sensitiveConfig.apiKey); // 简单的base64编码
+                const encryptedConfig = {
+                    ...sensitiveConfig,
+                    apiKey: encryptedApiKey,
+                    encrypted: true
+                };
+                
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.set({config: encryptedConfig}, () => {
+                        if (chrome.runtime.lastError) {
+                            log('加密保存失败: ' + chrome.runtime.lastError.message, 'error', 'save-log');
+                        } else {
+                            log('加密保存成功', 'success', 'save-log');
+                            log('保存的加密配置: ' + JSON.stringify(encryptedConfig, null, 2), 'info', 'save-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，使用本地存储', 'warning', 'save-log');
+                    localStorage.setItem('test-encrypted-config', JSON.stringify(encryptedConfig));
+                    log('加密保存成功（本地存储）', 'success', 'save-log');
+                }
+                
+            } catch (error) {
+                log('测试加密保存时出错: ' + error.message, 'error', 'save-log');
+            }
+        }
+        
+        // 测试错误处理
+        function testSaveErrorHandling() {
+            log('测试错误处理功能...', 'info', 'save-log');
+            
+            try {
+                log('模拟各种错误情况...', 'info', 'save-log');
+                
+                // 测试1: 无效数据
+                const invalidConfig = {
+                    platform: null,
+                    apiKey: undefined,
+                    model: ''
+                };
+                
+                log('测试无效数据保存...', 'info', 'save-log');
+                
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.set({config: invalidConfig}, () => {
+                        if (chrome.runtime.lastError) {
+                            log('错误处理正确：' + chrome.runtime.lastError.message, 'success', 'save-log');
+                        } else {
+                            log('无效数据保存完成（Chrome允许）', 'info', 'save-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，无法测试错误处理', 'warning', 'save-log');
+                }
+                
+            } catch (error) {
+                log('测试错误处理时出错: ' + error.message, 'error', 'save-log');
+            }
+        }
+        
+        // 加载当前配置
+        function loadCurrentConfig() {
+            log('加载当前配置...', 'info', 'config-log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.get(['config'], (result) => {
+                        if (chrome.runtime.lastError) {
+                            log('加载配置失败: ' + chrome.runtime.lastError.message, 'error', 'config-log');
+                        } else {
+                            log('配置加载成功', 'success', 'config-log');
+                            
+                            const config = result.config || {};
+                            const configContent = document.getElementById('config-content');
+                            const configDisplay = document.getElementById('config-display');
+                            
+                            if (configContent && configDisplay) {
+                                configContent.textContent = JSON.stringify(config, null, 2);
+                                configDisplay.style.display = 'block';
+                                log('配置数据已显示', 'success', 'config-log');
+                            }
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，检查本地存储', 'warning', 'config-log');
+                    
+                    const localConfig = localStorage.getItem('ai-assistant-config');
+                    if (localConfig) {
+                        const config = JSON.parse(localConfig);
+                        const configContent = document.getElementById('config-content');
+                        const configDisplay = document.getElementById('config-display');
+                        
+                        if (configContent && configDisplay) {
+                            configContent.textContent = JSON.stringify(config, null, 2);
+                            configDisplay.style.display = 'block';
+                            log('本地配置数据已显示', 'success', 'config-log');
+                        }
+                    } else {
+                        log('未找到配置数据', 'info', 'config-log');
+                    }
+                }
+            } catch (error) {
+                log('加载当前配置时出错: ' + error.message, 'error', 'config-log');
+            }
+        }
+        
+        // 清除配置数据
+        function clearConfigData() {
+            log('清除配置数据...', 'info', 'config-log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.remove(['config'], () => {
+                        if (chrome.runtime.lastError) {
+                            log('清除配置失败: ' + chrome.runtime.lastError.message, 'error', 'config-log');
+                        } else {
+                            log('配置数据已清除', 'success', 'config-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，清除本地存储', 'warning', 'config-log');
+                    localStorage.removeItem('ai-assistant-config');
+                    log('本地配置数据已清除', 'success', 'config-log');
+                }
+                
+                // 清空显示
+                const configContent = document.getElementById('config-content');
+                const configDisplay = document.getElementById('config-display');
+                if (configContent && configDisplay) {
+                    configContent.textContent = '{}';
+                    configDisplay.style.display = 'none';
+                }
+            } catch (error) {
+                log('清除配置数据时出错: ' + error.message, 'error', 'config-log');
+            }
+        }
+        
+        // 导出配置数据
+        function exportConfigData() {
+            log('导出配置数据...', 'info', 'config-log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+                    chrome.storage.sync.get(['config'], (result) => {
+                        if (chrome.runtime.lastError) {
+                            log('导出配置失败: ' + chrome.runtime.lastError.message, 'error', 'config-log');
+                        } else {
+                            const config = result.config || {};
+                            const configJson = JSON.stringify(config, null, 2);
+                            
+                            // 创建下载链接
+                            const blob = new Blob([configJson], {type: 'application/json'});
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = 'ai-assistant-config.json';
+                            a.click();
+                            URL.revokeObjectURL(url);
+                            
+                            log('配置数据已导出', 'success', 'config-log');
+                        }
+                    });
+                } else {
+                    log('Chrome存储不可用，无法导出', 'warning', 'config-log');
+                }
+            } catch (error) {
+                log('导出配置数据时出错: ' + error.message, 'error', 'config-log');
+            }
+        }
+        
+        // 导入配置数据（简化版）
+        function importConfigData() {
+            log('导入配置数据功能需要文件选择器', 'info', 'config-log');
+            log('在实际扩展中，这通常通过文件输入或拖放实现', 'info', 'config-log');
+        }
+        
+        // 测试扩展消息
+        function testExtensionMessages() {
+            log('测试扩展消息传递...', 'info', 'message-log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    // 发送测试消息到后台脚本
+                    chrome.runtime.sendMessage({action: 'testSaveConfig'}, (response) => {
+                        if (chrome.runtime.lastError) {
+                            log('消息发送失败: ' + chrome.runtime.lastError.message, 'error', 'message-log');
+                        } else {
+                            log('消息发送成功，响应: ' + JSON.stringify(response), 'success', 'message-log');
+                        }
+                    });
+                } else {
+                    log('Chrome扩展运行时不可用', 'error', 'message-log');
+                }
+            } catch (error) {
+                log('测试扩展消息时出错: ' + error.message, 'error', 'message-log');
+            }
+        }
+        
+        // 测试后台脚本
+        function testBackgroundScript() {
+            log('测试后台脚本...', 'info', 'message-log');
+            
+            try {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    // 获取后台页面
+                    chrome.runtime.getBackgroundPage((backgroundPage) => {
+                        if (chrome.runtime.lastError) {
+                            log('获取后台页面失败: ' + chrome.runtime.lastError.message, 'error', 'message-log');
+                        } else if (backgroundPage) {
+                            log('后台页面可用', 'success', 'message-log');
+                        } else {
+                            log('后台页面不可用（可能是service worker）', 'info', 'message-log');
+                        }
+                    });
+                } else {
+                    log('Chrome扩展运行时不可用', 'error', 'message-log');
+                }
+            } catch (error) {
+                log('测试后台脚本时出错: ' + error.message, 'error', 'message-log');
+            }
+        }
+        
+        // 测试内容脚本
+        function testContentScript() {
+            log('测试内容脚本...', 'info', 'message-log');
+            
+            try {
+                // 检查是否已注入内容脚本
+                if (window.floatingWindowManager) {
+                    log('内容脚本已注入（floatingWindowManager存在）', 'success', 'message-log');
+                } else {
+                    log('内容脚本未注入或floatingWindowManager不存在', 'warning', 'message-log');
+                }
+                
+                // 检查消息监听器
+                if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+                    log('消息监听器可用', 'success', 'message-log');
+                } else {
+                    log('消息监听器不可用', 'warning', 'message-log');
+                }
+                
+            } catch (error) {
+                log('测试内容脚本时出错: ' + error.message, 'error', 'message-log');
+            }
+        }
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('保存配置功能验证测试页面已加载', 'success', 'log');
+            log('当前URL: ' + window.location.href, 'info', 'log');
+            
+            // 检查Chrome扩展API
+            if (typeof chrome !== 'undefined') {
+                log('Chrome扩展API可用', 'success', 'log');
+            } else {
+                log('Chrome扩展API不可用', 'warning', 'log');
+            }
+        });
+        
+        // 监听来自扩展的消息
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+            chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+                log('收到来自扩展的消息: ' + JSON.stringify(request), 'info', 'message-log');
+                sendResponse({received: true});
+            });
+        }
+    </script>
+</body>
+</html>

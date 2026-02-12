@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扩展功能测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .test-section {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #c8e6c9;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ffcdd2;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #bbdefb;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+        
+        .status.warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ffe0b2;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+        
+        .test-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .test-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .test-card h4 {
+            margin-top: 0;
+            color: #4CAF50;
+            font-size: 16px;
+        }
+        
+        .test-card .result {
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .test-card .result.success {
+            color: #4caf50;
+        }
+        
+        .test-card .result.error {
+            color: #f44336;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 11px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AI助手扩展功能测试</h1>
+            <p>测试扩展的弹窗功能是否正常工作</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 基础环境检测</h3>
+            <div class="button-group">
+                <button onclick="checkEnvironment()">检测环境</button>
+                <button onclick="checkChromeAPI()">检测Chrome API</button>
+                <button onclick="checkExtension()">检测扩展</button>
+            </div>
+            <div id="env-status" class="status info">等待检测...</div>
+            <div id="env-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📨 消息传递测试</h3>
+            <div class="button-group">
+                <button onclick="testMessagePing()">消息Ping测试</button>
+                <button onclick="testBackgroundConnection()">后台连接测试</button>
+                <button onclick="testContentScript()">内容脚本测试</button>
+            </div>
+            <div id="message-status" class="status info">等待测试...</div>
+            <div id="message-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🎯 弹窗功能测试</h3>
+            <div class="button-group">
+                <button onclick="testToggleFloating()">切换弹窗</button>
+                <button onclick="testOpenFloating()">打开弹窗</button>
+                <button onclick="testCloseFloating()">关闭弹窗</button>
+                <button onclick="checkFloatingWindow()">检查弹窗状态</button>
+            </div>
+            <div id="floating-status" class="status info">等待测试...</div>
+            <div id="floating-log" class="log" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 测试结果汇总</h3>
+            <div id="test-results" class="test-results"></div>
+        </div>
+    </div>
+    
+    <script>
+        // 日志管理器
+        class TestLogger {
+            constructor(containerId, statusId) {
+                this.container = document.getElementById(containerId);
+                this.statusElement = document.getElementById(statusId);
+                this.logs = [];
+            }
+            
+            log(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                this.logs.push({ timestamp, message, type });
+                this.render();
+                this.updateStatus(message, type);
+            }
+            
+            error(message) {
+                this.log(message, 'error');
+            }
+            
+            success(message) {
+                this.log(message, 'success');
+            }
+            
+            warning(message) {
+                this.log(message, 'warning');
+            }
+            
+            render() {
+                if (!this.container) return;
+                
+                this.container.style.display = 'block';
+                this.container.innerHTML = this.logs.map(log => 
+                    `<div style="margin-bottom: 8px; padding: 4px 0; border-bottom: 1px solid #333;">
+                        <span style="color: #888; margin-right: 10px;">[${log.timestamp}]</span>
+                        <span style="color: ${this.getColorForType(log.type)}; font-weight: bold;">${log.type.toUpperCase()}</span>
+                        <span style="margin-left: 8px;">${this.escapeHtml(log.message)}</span>
+                    </div>`
+                ).join('');
+                
+                this.container.scrollTop = this.container.scrollHeight;
+            }
+            
+            updateStatus(message, type) {
+                if (!this.statusElement) return;
+                
+                this.statusElement.textContent = message;
+                this.statusElement.className = `status ${type}`;
+            }
+            
+            getColorForType(type) {
+                const colors = {
+                    info: '#2196f3',
+                    success: '#4caf50',
+                    error: '#f44336',
+                    warning: '#ff9800'
+                };
+                return colors[type] || '#e0e0e0';
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            clear() {
+                this.logs = [];
+                if (this.container) {
+                    this.container.innerHTML = '';
+                    this.container.style.display = 'none';
+                }
+            }
+        }
+        
+        // 初始化日志器
+        const envLogger = new TestLogger('env-log', 'env-status');
+        const messageLogger = new TestLogger('message-log', 'message-status');
+        const floatingLogger = new TestLogger('floating-log', 'floating-status');
+        
+        // 基础环境检测
+        async function checkEnvironment() {
+            envLogger.log('开始环境检测...', 'info');
+            
+            try {
+                // 检测基本环境
+                if (typeof window === 'undefined') {
+                    envLogger.error('window对象未定义');
+                    return false;
+                }
+                envLogger.success('window对象已定义');
+                
+                if (typeof document === 'undefined') {
+                    envLogger.error('document对象未定义');
+                    return false;
+                }
+                envLogger.success('document对象已定义');
+                
+                envLogger.log(`当前URL: ${window.location.href}`, 'info');
+                envLogger.log(`用户代理: ${navigator.userAgent}`, 'info');
+                
+                return true;
+                
+            } catch (error) {
+                envLogger.error(`环境检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // Chrome API检测
+        async function checkChromeAPI() {
+            envLogger.log('开始Chrome API检测...', 'info');
+            
+            try {
+                // 检测chrome对象
+                if (typeof chrome === 'undefined') {
+                    envLogger.error('chrome对象未定义');
+                    return false;
+                }
+                envLogger.success('chrome对象已定义');
+                
+                // 检测chrome.runtime
+                if (!chrome.runtime) {
+                    envLogger.error('chrome.runtime未定义');
+                    return false;
+                }
+                envLogger.success('chrome.runtime已定义');
+                
+                // 检测chrome.runtime.id
+                if (chrome.runtime.id) {
+                    envLogger.success(`扩展ID: ${chrome.runtime.id}`);
+                } else {
+                    envLogger.warning('无法获取扩展ID');
+                }
+                
+                // 检测chrome.runtime.sendMessage
+                if (typeof chrome.runtime.sendMessage === 'function') {
+                    envLogger.success('chrome.runtime.sendMessage可用');
+                } else {
+                    envLogger.error('chrome.runtime.sendMessage不可用');
+                    return false;
+                }
+                
+                return true;
+                
+            } catch (error) {
+                envLogger.error(`Chrome API检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 扩展检测
+        async function checkExtension() {
+            envLogger.log('开始扩展检测...', 'info');
+            
+            try {
+                // 检测扩展manifest
+                if (chrome.runtime && chrome.runtime.getManifest) {
+                    const manifest = chrome.runtime.getManifest();
+                    envLogger.success(`扩展名称: ${manifest.name}`);
+                    envLogger.success(`扩展版本: ${manifest.version}`);
+                    envLogger.success(`Manifest版本: ${manifest.manifest_version}`);
+                } else {
+                    envLogger.warning('无法获取扩展manifest');
+                }
+                
+                // 检测权限
+                const permissions = ['storage', 'tabs', 'contextMenus', 'commands'];
+                for (const permission of permissions) {
+                    if (chrome[permission]) {
+                        envLogger.success(`权限 ${permission}: 可用`);
+                    } else {
+                        envLogger.warning(`权限 ${permission}: 不可用`);
+                    }
+                }
+                
+                return true;
+                
+            } catch (error) {
+                envLogger.error(`扩展检测失败: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // 消息Ping测试
+        async function testMessagePing() {
+            messageLogger.log('开始消息Ping测试...', 'info');
+            
+            try {
+                const startTime = Date.now();
+                
+                chrome.runtime.sendMessage({ action: 'ping' }, (response) => {
+                    const endTime = Date.now();
+                    const duration = endTime - startTime;
+                    
+                    if (chrome.runtime.lastError) {
+                        messageLogger.error(`消息发送失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        messageLogger.success(`消息发送成功 (${duration}ms)`);
+                        messageLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messageLogger.error(`消息测试失败: ${error.message}`);
+            }
+        }
+        
+        // 后台连接测试
+        async function testBackgroundConnection() {
+            messageLogger.log('开始后台连接测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'getBackgroundStatus' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        messageLogger.error(`后台连接失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        messageLogger.success('后台连接成功');
+                        messageLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messageLogger.error(`后台连接测试失败: ${error.message}`);
+            }
+        }
+        
+        // 内容脚本测试
+        async function testContentScript() {
+            messageLogger.log('开始内容脚本测试...', 'info');
+            
+            try {
+                // 尝试向当前标签页发送消息
+                const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+                
+                if (tabs.length === 0) {
+                    messageLogger.error('未找到活动标签页');
+                    return;
+                }
+                
+                const tabId = tabs[0].id;
+                messageLogger.log(`向标签页 ${tabId} 发送测试消息...`);
+                
+                chrome.tabs.sendMessage(tabId, { action: 'testContentScript' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        messageLogger.error(`内容脚本未响应: ${chrome.runtime.lastError.message}`);
+                        messageLogger.log('可能需要手动注入内容脚本');
+                    } else {
+                        messageLogger.success('内容脚本响应正常');
+                        messageLogger.log(`响应: ${JSON.stringify(response)}`);
+                    }
+                });
+                
+            } catch (error) {
+                messageLogger.error(`内容脚本测试失败: ${error.message}`);
+            }
+        }
+        
+        // 弹窗功能测试
+        async function testToggleFloating() {
+            floatingLogger.log('开始切换弹窗测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'toggleFloating' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        floatingLogger.error(`切换弹窗失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        floatingLogger.success('切换弹窗请求已发送');
+                        floatingLogger.log(`响应: ${JSON.stringify(response)}`);
+                        
+                        // 延迟检查弹窗状态
+                        setTimeout(() => {
+                            checkFloatingWindow();
+                        }, 1000);
+                    }
+                });
+                
+            } catch (error) {
+                floatingLogger.error(`切换弹窗测试失败: ${error.message}`);
+            }
+        }
+        
+        async function testOpenFloating() {
+            floatingLogger.log('开始打开弹窗测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'openFloating' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        floatingLogger.error(`打开弹窗失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        floatingLogger.success('打开弹窗请求已发送');
+                        floatingLogger.log(`响应: ${JSON.stringify(response)}`);
+                        
+                        // 延迟检查弹窗状态
+                        setTimeout(() => {
+                            checkFloatingWindow();
+                        }, 1000);
+                    }
+                });
+                
+            } catch (error) {
+                floatingLogger.error(`打开弹窗测试失败: ${error.message}`);
+            }
+        }
+        
+        async function testCloseFloating() {
+            floatingLogger.log('开始关闭弹窗测试...', 'info');
+            
+            try {
+                chrome.runtime.sendMessage({ action: 'closeFloating' }, (response) => {
+                    if (chrome.runtime.lastError) {
+                        floatingLogger.error(`关闭弹窗失败: ${chrome.runtime.lastError.message}`);
+                    } else {
+                        floatingLogger.success('关闭弹窗请求已发送');
+                        floatingLogger.log(`响应: ${JSON.stringify(response)}`);
+                        
+                        // 延迟检查弹窗状态
+                        setTimeout(() => {
+                            checkFloatingWindow();
+                        }, 1000);
+                    }
+                });
+                
+            } catch (error) {
+                floatingLogger.error(`关闭弹窗测试失败: ${error.message}`);
+            }
+        }
+        
+        // 检查弹窗状态
+        async function checkFloatingWindow() {
+            floatingLogger.log('开始检查弹窗状态...', 'info');
+            
+            try {
+                // 检查DOM元素
+                const floatingWindow = document.getElementById('ai-assistant-floating-window');
+                if (floatingWindow) {
+                    floatingLogger.success('找到浮动窗口DOM元素');
+                    floatingLogger.log(`显示状态: ${floatingWindow.style.display}`);
+                    floatingLogger.log(`位置: ${floatingWindow.style.position}`);
+                    floatingLogger.log(`z-index: ${floatingWindow.style.zIndex}`);
+                    floatingLogger.log(`尺寸: ${floatingWindow.style.width} x ${floatingWindow.style.height}`);
+                    
+                    // 检查子元素
+                    const dragHeader = floatingWindow.querySelector('#dragHeader');
+                    const chatMessages = floatingWindow.querySelector('#chatMessages');
+                    const userInput = floatingWindow.querySelector('#userInput');
+                    const sendBtn = floatingWindow.querySelector('#sendBtn');
+                    
+                    floatingLogger.log(`拖拽头部: ${dragHeader ? '存在' : '不存在'}`);
+                    floatingLogger.log(`聊天消息: ${chatMessages ? '存在' : '不存在'}`);
+                    floatingLogger.log(`用户输入: ${userInput ? '存在' : '不存在'}`);
+                    floatingLogger.log(`发送按钮: ${sendBtn ? '存在' : '不存在'}`);
+                    
+                } else {
+                    floatingLogger.warning('未找到浮动窗口DOM元素');
+                }
+                
+                // 检查全局变量
+                const globalVars = {
+                    'window.floatingWindowManager': typeof window.floatingWindowManager !== 'undefined',
+                    'window.floatingWindow': typeof window.floatingWindow !== 'undefined',
+                    'window.AIAssistant': typeof window.AIAssistant !== 'undefined',
+                    'window.AI_ASSISTANT_NS': typeof window.AI_ASSISTANT_NS !== 'undefined'
+                };
+                
+                floatingLogger.log('全局变量状态:');
+                for (const [name, exists] of Object.entries(globalVars)) {
+                    floatingLogger.log(`  ${name}: ${exists ? '存在' : '不存在'}`);
+                }
+                
+            } catch (error) {
+                floatingLogger.error(`检查弹窗状态失败: ${error.message}`);
+            }
+        }
+        
+        // 页面加载完成后运行
+        document.addEventListener('DOMContentLoaded', function() {
+            envLogger.log('扩展功能测试页面已加载', 'success');
+            envLogger.log(`当前URL: ${window.location.href}`, 'info');
+            
+            // 自动运行基础检测
+            setTimeout(() => {
+                checkEnvironment();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

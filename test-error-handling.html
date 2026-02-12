@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误处理测试 - Chrome URL限制</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .error-scenarios {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .scenario-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s ease;
+        }
+        
+        .scenario-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .scenario-card h3 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .scenario-card p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        button:disabled {
+            background: rgba(255, 255, 255, 0.1);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: #c8e6c9;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ffcdd2;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.2);
+            color: #bbdefb;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+        
+        .status.warning {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ffe0b2;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        
+        .log {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            color: #e0e0e0;
+        }
+        
+        .chrome-urls {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .chrome-urls h4 {
+            margin-top: 0;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .url-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .url-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+            font-family: monospace;
+            font-size: 13px;
+        }
+        
+        .url-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .url-list li::before {
+            content: '🔒';
+            margin-right: 8px;
+        }
+        
+        .solution {
+            background: rgba(76, 175, 80, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .solution h4 {
+            margin-top: 0;
+            color: #c8e6c9;
+            font-size: 18px;
+        }
+        
+        .solution p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+        }
+        
+        .solution ul {
+            color: rgba(255, 255, 255, 0.9);
+            padding-left: 20px;
+        }
+        
+        .solution li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Chrome URL限制错误处理测试</h1>
+            <p>测试扩展在受限URL上的行为，确保错误处理正确</p>
+        </div>
+        
+        <div class="error-scenarios">
+            <div class="scenario-card">
+                <h3>🔒 Chrome内部页面</h3>
+                <p>Chrome不允许在内部页面（如chrome://settings）上注入内容脚本，这是安全限制。</p>
+                <div class="button-group">
+                    <button onclick="testChromeSettings()">测试chrome://settings</button>
+                    <button onclick="testChromeExtensions()">测试chrome://extensions</button>
+                    <button onclick="testChromeNewTab()">测试chrome://newtab</button>
+                </div>
+                <div id="chrome-status" class="status info">等待测试...</div>
+                <div id="chrome-log" class="log" style="display: none;"></div>
+            </div>
+            
+            <div class="scenario-card">
+                <h3>🔗 扩展页面</h3>
+                <p>扩展自身的页面（chrome-extension://）也不允许注入内容脚本。</p>
+                <div class="button-group">
+                    <button onclick="testExtensionPage()">测试扩展页面</button>
+                    <button onclick="testBackgroundPage()">测试后台页面</button>
+                </div>
+                <div id="extension-status" class="status info">等待测试...</div>
+                <div id="extension-log" class="log" style="display: none;"></div>
+            </div>
+            
+            <div class="scenario-card">
+                <h3>⚡ 正常网页</h3>
+                <p>在普通网页上应该正常工作，可以注入内容脚本。</p>
+                <div class="button-group">
+                    <button onclick="testNormalPage()">测试当前页面</button>
+                    <button onclick="testGoogle()">测试Google</button>
+                    <button onclick="testGitHub()">测试GitHub</button>
+                </div>
+                <div id="normal-status" class="status info">等待测试...</div>
+                <div id="normal-log" class="log" style="display: none;"></div>
+            </div>
+            
+            <div class="scenario-card">
+                <h3>🔧 扩展功能测试</h3>
+                <p>测试扩展的浮动窗口功能在不同URL上的表现。</p>
+                <div class="button-group">
+                    <button onclick="testToggleFloating()">测试浮动窗口</button>
+                    <button onclick="testOpenFloating()">测试打开浮动窗口</button>
+                    <button onclick="testContentInjection()">测试内容注入</button>
+                </div>
+                <div id="function-status" class="status info">等待测试...</div>
+                <div id="function-log" class="log" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <div class="chrome-urls">
+            <h4>🚫 受保护的URL类型</h4>
+            <ul class="url-list">
+                <li>chrome://settings/</li>
+                <li>chrome://extensions/</li>
+                <li>chrome://newtab/</li>
+                <li>chrome://history/</li>
+                <li>chrome-extension://[extension-id]/</li>
+                <li>edge://settings/</li>
+                <li>about:blank</li>
+                <li>about:newtab</li>
+            </ul>
+        </div>
+        
+        <div class="solution">
+            <h4>✅ 解决方案</h4>
+            <p>我们已经实现了以下改进来正确处理Chrome URL限制：</p>
+            <ul>
+                <li><strong>URL检查：</strong>在注入内容脚本前检查URL类型</li>
+                <li><strong>错误处理：</strong>提供详细的错误信息和日志</li>
+                <li><strong>安全跳过：</strong>自动跳过不允许注入的URL</li>
+                <li><strong>用户反馈：</strong>在控制台中记录详细的错误信息</li>
+                <li><strong>优雅降级：</strong>在不支持的URL上静默处理</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        function addLog(message, type = 'info', section = 'chrome') {
+            const logDiv = document.getElementById(section + '-log');
+            const statusDiv = document.getElementById(section + '-status');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            if (logDiv) {
+                logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+                logDiv.style.display = 'block';
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+            
+            if (statusDiv) {
+                statusDiv.textContent = message;
+                statusDiv.className = 'status ' + type;
+            }
+            
+            console.log(`[${section}] ${message}`);
+        }
+        
+        // Chrome内部页面测试
+        function testChromeSettings() {
+            addLog('尝试打开chrome://settings/', 'info', 'chrome');
+            addLog('预期结果：扩展无法在此页面工作', 'warning', 'chrome');
+            addLog('原因：Chrome安全限制，不允许在内部页面注入脚本', 'info', 'chrome');
+            
+            // 尝试通过扩展API打开
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({url: 'chrome://settings/'}, (tab) => {
+                    addLog('已打开chrome://settings/页面', 'success', 'chrome');
+                    addLog('注意：扩展功能在此页面不可用', 'warning', 'chrome');
+                });
+            } else {
+                addLog('Chrome API不可用', 'error', 'chrome');
+            }
+        }
+        
+        function testChromeExtensions() {
+            addLog('尝试打开chrome://extensions/', 'info', 'chrome');
+            addLog('预期结果：扩展无法在此页面工作', 'warning', 'chrome');
+            
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({url: 'chrome://extensions/'}, (tab) => {
+                    addLog('已打开chrome://extensions/页面', 'success', 'chrome');
+                    addLog('扩展管理页面也是受保护的', 'warning', 'chrome');
+                });
+            }
+        }
+        
+        function testChromeNewTab() {
+            addLog('尝试打开chrome://newtab/', 'info', 'chrome');
+            addLog('预期结果：扩展可能无法在此页面工作', 'warning', 'chrome');
+            
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({url: 'chrome://newtab/'}, (tab) => {
+                    addLog('已打开chrome://newtab/页面', 'success', 'chrome');
+                    addLog('新标签页通常也是受保护的', 'warning', 'chrome');
+                });
+            }
+        }
+        
+        // 扩展页面测试
+        function testExtensionPage() {
+            addLog('测试扩展页面访问', 'info', 'extension');
+            addLog('扩展页面URL: chrome-extension://[extension-id]/', 'info', 'extension');
+            addLog('预期结果：无法注入内容脚本', 'warning', 'extension');
+            
+            // 获取当前扩展的ID
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                const extensionId = chrome.runtime.id;
+                addLog('当前扩展ID: ' + extensionId, 'info', 'extension');
+                addLog('扩展页面也是受保护的，不允许注入', 'warning', 'extension');
+            }
+        }
+        
+        function testBackgroundPage() {
+            addLog('测试后台页面', 'info', 'extension');
+            addLog('后台页面在service worker中运行', 'info', 'extension');
+            addLog('不需要内容脚本注入', 'success', 'extension');
+        }
+        
+        // 正常页面测试
+        function testNormalPage() {
+            addLog('测试当前页面', 'info', 'normal');
+            addLog('当前URL: ' + window.location.href, 'info', 'normal');
+            
+            if (window.location.href.startsWith('chrome://') || window.location.href.startsWith('chrome-extension://')) {
+                addLog('当前页面是受限URL，扩展功能不可用', 'error', 'normal');
+            } else {
+                addLog('当前页面是普通网页，扩展功能可用', 'success', 'normal');
+            }
+        }
+        
+        function testGoogle() {
+            addLog('测试Google页面', 'info', 'normal');
+            addLog('预期结果：扩展功能正常工作', 'success', 'normal');
+            
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({url: 'https://www.google.com'}, (tab) => {
+                    addLog('已打开Google页面', 'success', 'normal');
+                    addLog('在Google上可以正常使用扩展功能', 'success', 'normal');
+                });
+            }
+        }
+        
+        function testGitHub() {
+            addLog('测试GitHub页面', 'info', 'normal');
+            addLog('预期结果：扩展功能正常工作', 'success', 'normal');
+            
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.create({url: 'https://github.com'}, (tab) => {
+                    addLog('已打开GitHub页面', 'success', 'normal');
+                    addLog('在GitHub上可以正常使用扩展功能', 'success', 'normal');
+                });
+            }
+        }
+        
+        // 扩展功能测试
+        function testToggleFloating() {
+            addLog('测试浮动窗口切换功能', 'info', 'function');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({action: 'toggleFloating'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('浮动窗口切换失败: ' + chrome.runtime.lastError.message, 'error', 'function');
+                        addLog('错误原因：可能是在受限URL上操作', 'warning', 'function');
+                    } else {
+                        addLog('浮动窗口切换请求已发送', 'success', 'function');
+                    }
+                });
+            } else {
+                addLog('Chrome扩展API不可用', 'error', 'function');
+            }
+        }
+        
+        function testOpenFloating() {
+            addLog('测试打开浮动窗口功能', 'info', 'function');
+            
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                chrome.runtime.sendMessage({action: 'openFloating'}, (response) => {
+                    if (chrome.runtime.lastError) {
+                        addLog('打开浮动窗口失败: ' + chrome.runtime.lastError.message, 'error', 'function');
+                        addLog('错误原因：可能是在受限URL上操作', 'warning', 'function');
+                    } else {
+                        addLog('浮动窗口打开请求已发送', 'success', 'function');
+                    }
+                });
+            }
+        }
+        
+        function testContentInjection() {
+            addLog('测试内容脚本注入', 'info', 'function');
+            
+            if (typeof chrome !== 'undefined' && chrome.tabs) {
+                chrome.tabs.query({active: true, currentWindow: true}, (tabs) => {
+                    if (tabs[0]) {
+                        const currentTab = tabs[0];
+                        addLog('当前标签页ID: ' + currentTab.id, 'info', 'function');
+                        addLog('当前URL: ' + currentTab.url, 'info', 'function');
+                        
+                        // 尝试注入内容脚本
+                        chrome.scripting.executeScript({
+                            target: {tabId: currentTab.id},
+                            func: () => {
+                                console.log('Content script injected successfully!');
+                                return 'Content script working';
+                            }
+                        }, (results) => {
+                            if (chrome.runtime.lastError) {
+                                addLog('内容脚本注入失败: ' + chrome.runtime.lastError.message, 'error', 'function');
+                                addLog('失败原因：URL限制或权限问题', 'warning', 'function');
+                            } else {
+                                addLog('内容脚本注入成功！', 'success', 'function');
+                                addLog('返回结果: ' + results[0].result, 'success', 'function');
+                            }
+                        });
+                    }
+                });
+            }
+        }
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('错误处理测试页面已加载', 'success', 'chrome');
+            addLog('当前URL: ' + window.location.href, 'info', 'chrome');
+            
+            // 检查当前页面类型
+            if (window.location.href.startsWith('chrome://') || 
+                window.location.href.startsWith('chrome-extension://') ||
+                window.location.href.startsWith('edge://') ||
+                window.location.href.startsWith('about:')) {
+                addLog('当前页面是受限URL，部分测试功能可能不可用', 'warning', 'chrome');
+            } else {
+                addLog('当前页面是普通网页，可以正常测试扩展功能', 'success', 'chrome');
+            }
+        });
+        
+        // 监听来自扩展的消息
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
+            chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+                addLog('收到来自扩展的消息: ' + JSON.stringify(request), 'info', 'function');
+                sendResponse({received: true});
+            });
+        }
+    </script>
+</body>
+</html>

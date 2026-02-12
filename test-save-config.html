@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置保存测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            background: #4285f4;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #3367d6;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .log {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .status {
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .status.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+        
+        .save-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            max-width: 300px;
+        }
+        
+        .save-status.success {
+            background: #4caf50;
+            color: white;
+            border: 1px solid #388e3c;
+        }
+        
+        .save-status.error {
+            background: #f44336;
+            color: white;
+            border: 1px solid #d32f2f;
+        }
+        
+        .save-status.info {
+            background: #2196f3;
+            color: white;
+            border: 1px solid #1976d2;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h2>配置保存功能测试</h2>
+        <p>这个页面模拟AI助手扩展中的配置保存功能。</p>
+        
+        <div class="form-group">
+            <label for="platform">AI平台：</label>
+            <select id="platform">
+                <option value="">请选择平台</option>
+                <option value="openai">OpenAI</option>
+                <option value="wenxin">文心一言</option>
+                <option value="tongyi">通义千问</option>
+                <option value="deepseek">DeepSeek</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="model">模型：</label>
+            <select id="model">
+                <option value="">请先选择平台</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="apiKey">API密钥：</label>
+            <input type="password" id="apiKey" placeholder="输入API密钥">
+        </div>
+        
+        <div class="form-group">
+            <label for="temperature">温度：</label>
+            <input type="number" id="temperature" value="0.7" min="0" max="2" step="0.1">
+        </div>
+        
+        <div class="form-group">
+            <label for="maxTokens">最大Token：</label>
+            <input type="number" id="maxTokens" value="1000" min="100" max="4000" step="100">
+        </div>
+        
+        <div class="button-group">
+            <button onclick="testSaveConfig()">保存配置</button>
+            <button onclick="testSaveSettings()">保存设置</button>
+            <button onclick="testShowSaveStatus()">测试保存状态</button>
+            <button onclick="clearLog()">清除日志</button>
+        </div>
+        
+        <div id="status" class="status info">等待测试...</div>
+        <div id="log" class="log">日志:<br></div>
+    </div>
+    
+    <script>
+        // AI平台配置
+        const AI_PLATFORMS = {
+            openai: {
+                name: 'OpenAI',
+                models: ['gpt-3.5-turbo', 'gpt-4', 'gpt-4-turbo']
+            },
+            wenxin: {
+                name: '文心一言',
+                models: ['ernie-bot', 'ernie-bot-turbo', 'ernie-bot-4']
+            },
+            tongyi: {
+                name: '通义千问',
+                models: ['qwen-turbo', 'qwen-plus', 'qwen-max']
+            },
+            deepseek: {
+                name: 'DeepSeek',
+                models: ['deepseek-chat', 'deepseek-coder']
+            }
+        };
+        
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const statusDiv = document.getElementById('status');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            logDiv.innerHTML += `[${timestamp}] ${message}<br>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            
+            console.log(message);
+        }
+        
+        function showSaveStatus(message, type) {
+            // 移除现有的保存状态提示
+            const existingStatus = document.querySelector('.save-status');
+            if (existingStatus) {
+                existingStatus.remove();
+            }
+            
+            // 创建新的保存状态提示
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `save-status ${type}`;
+            statusDiv.textContent = message;
+            document.body.appendChild(statusDiv);
+            
+            log(`显示保存状态: ${message} (${type})`);
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                statusDiv.style.opacity = '0';
+                statusDiv.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    if (statusDiv.parentNode) {
+                        statusDiv.parentNode.removeChild(statusDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        function updateModelOptions(platform) {
+            const modelSelect = document.getElementById('model');
+            const platformData = AI_PLATFORMS[platform];
+            
+            modelSelect.innerHTML = '';
+            
+            if (platformData && platformData.models) {
+                platformData.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+                log(`更新了模型选项: ${platformData.models.join(', ')}`);
+            } else {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = '请先选择平台';
+                modelSelect.appendChild(option);
+                log('重置模型选项');
+            }
+        }
+        
+        async function testSaveConfig() {
+            log('开始测试保存配置...', 'info');
+            
+            try {
+                const platform = document.getElementById('platform').value;
+                const model = document.getElementById('model').value;
+                const apiKey = document.getElementById('apiKey').value;
+                
+                if (!platform) {
+                    throw new Error('请选择AI平台');
+                }
+                if (!model) {
+                    throw new Error('请选择模型');
+                }
+                
+                log(`准备保存配置: 平台=${platform}, 模型=${model}, API密钥=${apiKey ? '已设置' : '未设置'}`);
+                
+                // 模拟保存过程
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // 模拟chrome.storage.sync.set
+                const configToSave = {
+                    platform: platform,
+                    model: model,
+                    apiKey: apiKey
+                };
+                
+                log('配置保存成功', 'success');
+                showSaveStatus('配置已保存', 'success');
+                
+                log(`保存的配置: ${JSON.stringify(configToSave, null, 2)}`);
+                
+            } catch (error) {
+                log(`保存配置失败: ${error.message}`, 'error');
+                showSaveStatus('保存配置失败: ' + error.message, 'error');
+            }
+        }
+        
+        async function testSaveSettings() {
+            log('开始测试保存设置...', 'info');
+            
+            try {
+                const temperature = parseFloat(document.getElementById('temperature').value) || 0.7;
+                const maxTokens = parseInt(document.getElementById('maxTokens').value) || 1000;
+                
+                log(`准备保存设置: 温度=${temperature}, 最大Token=${maxTokens}`);
+                
+                // 模拟保存过程
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // 模拟chrome.storage.sync.set
+                const settingsToSave = {
+                    temperature: temperature,
+                    maxTokens: maxTokens
+                };
+                
+                log('设置保存成功', 'success');
+                showSaveStatus('设置已保存', 'success');
+                
+                log(`保存的设置: ${JSON.stringify(settingsToSave, null, 2)}`);
+                
+            } catch (error) {
+                log(`保存设置失败: ${error.message}`, 'error');
+                showSaveStatus('保存设置失败: ' + error.message, 'error');
+            }
+        }
+        
+        function testShowSaveStatus() {
+            log('测试保存状态提示...', 'info');
+            
+            // 测试成功状态
+            setTimeout(() => {
+                showSaveStatus('配置保存成功！', 'success');
+                log('显示成功状态', 'success');
+            }, 500);
+            
+            // 测试错误状态
+            setTimeout(() => {
+                showSaveStatus('保存失败：网络错误', 'error');
+                log('显示错误状态', 'error');
+            }, 2000);
+            
+            // 测试信息状态
+            setTimeout(() => {
+                showSaveStatus('正在保存配置...', 'info');
+                log('显示信息状态', 'info');
+            }, 3500);
+        }
+        
+        function clearLog() {
+            document.getElementById('log').innerHTML = '日志:<br>';
+            document.getElementById('status').textContent = '等待测试...';
+            document.getElementById('status').className = 'status info';
+            log('日志已清除', 'success');
+        }
+        
+        // 监听平台选择变化
+        document.getElementById('platform').addEventListener('change', function() {
+            log(`平台选择变化: ${this.value}`);
+            updateModelOptions(this.value);
+        });
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('页面加载完成，配置保存功能测试就绪', 'success');
+            log('点击保存配置或保存设置按钮进行测试', 'info');
+        });
+    </script>
+</body>
+</html>

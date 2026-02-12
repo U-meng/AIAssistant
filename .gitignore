@@ -1,0 +1,37 @@
+# 依赖文件
+node_modules/
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 日志文件
+logs
+*.log
+
+# 编辑器配置
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 构建输出
+build/
+dist/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# Chrome扩展打包文件
+*.crx
+*.pem
+
+# 测试文件
+coverage/
+.nyc_output/
+
+# 缓存文件
+.cache/
+.temp/

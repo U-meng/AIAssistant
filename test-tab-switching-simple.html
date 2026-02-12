@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>标签切换测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .floating-window {
+            width: 400px;
+            height: 500px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            position: fixed;
+            top: 50px;
+            left: 50px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: move;
+        }
+        
+        .header h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .control-btn:hover {
+            background: #f0f0f0;
+        }
+        
+        /* 标签页样式 */
+        .tab-nav {
+            display: flex;
+            background: #f5f5f5;
+            padding: 8px 8px 0;
+            gap: 4px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 12px;
+            color: #666;
+            transition: all 0.2s;
+        }
+        
+        .tab-btn:hover {
+            background: #e8e8e8;
+        }
+        
+        .tab-btn.active {
+            background: #ffffff;
+            color: #4285f4;
+            font-weight: 500;
+        }
+        
+        /* 标签内容样式 */
+        .tab-content {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 12px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+        
+        .tab-content.active {
+            display: flex;
+        }
+        
+        .log {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 8px;
+            font-family: monospace;
+            font-size: 11px;
+            margin-top: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>标签切换功能测试</h1>
+    <p>这个页面用于测试标签切换功能是否正常工作。</p>
+    
+    <div class="floating-window">
+        <div class="header">
+            <h3>AI 助手</h3>
+            <div class="controls">
+                <button class="control-btn" id="pinBtn" title="置顶">📌</button>
+                <button class="control-btn" id="closeBtn" title="关闭">✕</button>
+            </div>
+        </div>
+        
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="chat">对话</button>
+            <button class="tab-btn" data-tab="config">配置</button>
+            <button class="tab-btn" data-tab="settings">设置</button>
+        </div>
+        
+        <div id="chat-tab" class="tab-content active">
+            <h2>对话内容</h2>
+            <p>这是对话标签页的内容。</p>
+            <div class="log" id="chat-log">对话日志:</div>
+        </div>
+        
+        <div id="config-tab" class="tab-content">
+            <h2>配置内容</h2>
+            <p>这是配置标签页的内容。</p>
+            <div class="log" id="config-log">配置日志:</div>
+        </div>
+        
+        <div id="settings-tab" class="tab-content">
+            <h2>设置内容</h2>
+            <p>这是设置标签页的内容。</p>
+            <div class="log" id="settings-log">设置日志:</div>
+        </div>
+    </div>
+    
+    <script>
+        function log(message, tab = 'general') {
+            const logDiv = document.getElementById(tab + '-log') || document.getElementById('chat-log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += timestamp + ' - ' + message + '<br>';
+            console.log('[' + tab + ']', message);
+        }
+        
+        function switchTab(tabName) {
+            log('开始切换标签: ' + tabName);
+            
+            // 更新按钮状态
+            const buttons = document.querySelectorAll('.tab-btn');
+            log('找到 ' + buttons.length + ' 个标签按钮');
+            
+            buttons.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                log('按钮 ' + btn.dataset.tab + ' 设置为: ' + isActive);
+                btn.classList.toggle('active', isActive);
+            });
+            
+            // 更新内容状态
+            const contents = document.querySelectorAll('.tab-content');
+            log('找到 ' + contents.length + ' 个标签内容');
+            
+            contents.forEach(content => {
+                const isActive = content.id === tabName + '-tab';
+                log('内容 ' + content.id + ' 设置为: ' + isActive);
+                content.classList.toggle('active', isActive);
+            });
+            
+            log('标签切换完成: ' + tabName);
+        }
+        
+        // 为每个标签按钮添加点击事件
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                log('标签按钮被点击: ' + e.target.textContent);
+                const targetTab = e.target.getAttribute('data-tab');
+                log('目标标签: ' + targetTab);
+                switchTab(targetTab);
+            });
+            
+            log('已为按钮添加事件监听器: ' + btn.textContent);
+        });
+        
+        // 测试基本功能
+        log('页面加载完成，开始测试标签切换功能');
+        log('当前活动标签: ' + document.querySelector('.tab-btn.active').textContent);
+        
+        // 添加一些调试信息
+        console.log('所有标签按钮:', document.querySelectorAll('.tab-btn'));
+        console.log('所有标签内容:', document.querySelectorAll('.tab-content'));
+    </script>
+</body>
+</html>

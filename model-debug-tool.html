@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模型选择调试工具</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            color: #4c1d95;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 16px;
+        }
+        
+        .test-section {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #1e293b;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        
+        .result {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        
+        .success {
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        
+        .error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+        }
+        
+        .info {
+            background: #dbeafe;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+        
+        .log {
+            background: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .debug-info {
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .debug-info h4 {
+            margin-top: 0;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 模型选择调试工具</h1>
+            <p>直接测试平台和模型的对应关系</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 平台模型对应测试</h3>
+            <div class="form-group">
+                <label for="test-platform">选择平台</label>
+                <select id="test-platform">
+                    <option value="">请选择平台</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="wenxin">文心一言</option>
+                    <option value="tongyi">通义千问</option>
+                    <option value="deepseek">DeepSeek</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="test-model">模型选择</label>
+                <select id="test-model">
+                    <option value="">请先选择平台</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testModelUpdate()">测试模型更新</button>
+                <button class="btn-success" onclick="clearResults()">清除结果</button>
+            </div>
+            <div id="test-results" class="result info">
+                等待测试结果...
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 扩展功能测试</h3>
+            <div class="button-group">
+                <button class="btn-primary" onclick="testExtensionIntegration()">测试扩展集成</button>
+                <button class="btn-success" onclick="testPlatformChange()">测试平台切换</button>
+            </div>
+            <div id="extension-results" class="result info">
+                等待测试结果...
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🖥️ 控制台日志</h3>
+            <div id="console-log" class="log">
+                <!-- 日志将显示在这里 -->
+            </div>
+        </div>
+        
+        <div class="debug-info">
+            <h4>📋 调试步骤</h4>
+            <ol>
+                <li>选择一个平台，观察模型选择框是否更新</li>
+                <li>点击"测试模型更新"按钮验证逻辑</li>
+                <li>点击"测试扩展集成"按钮测试与扩展的通信</li>
+                <li>查看浏览器控制台的详细日志</li>
+                <li>对比截图中的问题与测试结果</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        // 模拟AI_PLATFORMS数据
+        const AI_PLATFORMS = {
+            openai: {
+                name: 'OpenAI',
+                models: ['gpt-3.5-turbo', 'gpt-4', 'gpt-4-turbo'],
+                hint: '请输入OpenAI API密钥'
+            },
+            wenxin: {
+                name: '文心一言',
+                models: ['ERNIE-Bot', 'ERNIE-Bot-4'],
+                hint: '请输入百度文心一言API密钥'
+            },
+            tongyi: {
+                name: '通义千问',
+                models: ['qwen-turbo', 'qwen-plus', 'qwen-max'],
+                hint: '请输入阿里云通义千问API密钥'
+            },
+            deepseek: {
+                name: 'DeepSeek',
+                models: ['deepseek-chat', 'deepseek-coder'],
+                hint: '请输入DeepSeek API密钥'
+            }
+        };
+        
+        // 日志管理器
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('console-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logDiv.appendChild(logEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            
+            // 同时输出到浏览器控制台
+            if (type === 'error') {
+                console.error(message);
+            } else if (type === 'success') {
+                console.log(message);
+            } else {
+                console.log(message);
+            }
+        }
+        
+        // 显示测试结果
+        function showResult(elementId, message, type = 'info') {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+        }
+        
+        // 清除结果
+        function clearResults() {
+            showResult('test-results', '等待测试结果...', 'info');
+            showResult('extension-results', '等待测试结果...', 'info');
+            document.getElementById('console-log').innerHTML = '';
+            log('结果已清除');
+        }
+        
+        // 测试模型更新
+        function testModelUpdate() {
+            const platformSelect = document.getElementById('test-platform');
+            const modelSelect = document.getElementById('test-model');
+            const platform = platformSelect.value;
+            
+            log('开始测试模型更新...');
+            log(`选择的平台: ${platform}`);
+            
+            // 清空现有选项
+            modelSelect.innerHTML = '';
+            
+            if (platform && AI_PLATFORMS[platform]) {
+                const models = AI_PLATFORMS[platform].models;
+                log(`平台 ${platform} 对应的模型: ${models.join(', ')}`);
+                
+                // 添加模型选项
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    modelSelect.appendChild(option);
+                });
+                
+                showResult('test-results', `✅ 成功更新模型选项\n平台: ${platform}\n模型: ${models.join(', ')}`, 'success');
+                log(`✅ 模型更新成功: ${models.length} 个模型`, 'success');
+            } else {
+                // 添加默认选项
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = '请先选择平台';
+                modelSelect.appendChild(defaultOption);
+                
+                showResult('test-results', '⚠️ 请选择有效的平台', 'info');
+                log('⚠️ 平台无效或未选择', 'info');
+            }
+        }
+        
+        // 测试扩展集成
+        async function testExtensionIntegration() {
+            log('开始测试扩展集成...');
+            showResult('extension-results', '测试扩展集成中...', 'info');
+            
+            try {
+                if (typeof chrome === 'undefined' || !chrome.runtime) {
+                    throw new Error('扩展未加载');
+                }
+                
+                const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+                
+                if (tabs.length === 0) {
+                    throw new Error('未找到活动标签页');
+                }
+                
+                const tabId = tabs[0].id;
+                log(`当前标签页ID: ${tabId}`);
+                
+                // 测试平台选择
+                const platformResponse = await new Promise((resolve, reject) => {
+                    chrome.tabs.sendMessage(tabId, { action: 'testPlatformSelection' }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            reject(new Error(chrome.runtime.lastError.message));
+                        } else {
+                            resolve(response);
+                        }
+                    });
+                });
+                
+                log(`平台选择测试结果: ${JSON.stringify(platformResponse)}`);
+                
+                if (platformResponse && platformResponse.success) {
+                    log('✅ 平台选择功能正常', 'success');
+                } else {
+                    log('❌ 平台选择功能异常', 'error');
+                }
+                
+                // 测试模型选择
+                const modelResponse = await new Promise((resolve, reject) => {
+                    chrome.tabs.sendMessage(tabId, { action: 'testModelSelection' }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            reject(new Error(chrome.runtime.lastError.message));
+                        } else {
+                            resolve(response);
+                        }
+                    });
+                });
+                
+                log(`模型选择测试结果: ${JSON.stringify(modelResponse)}`);
+                
+                if (modelResponse && modelResponse.success) {
+                    log('✅ 模型选择功能正常', 'success');
+                } else {
+                    log('❌ 模型选择功能异常', 'error');
+                }
+                
+                showResult('extension-results', '✅ 扩展集成测试完成！', 'success');
+                
+            } catch (error) {
+                console.error('测试失败:', error);
+                log(`❌ 测试失败: ${error.message}`, 'error');
+                showResult('extension-results', `❌ 测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 测试平台切换
+        async function testPlatformChange() {
+            log('开始测试平台切换...');
+            showResult('extension-results', '测试平台切换中...', 'info');
+            
+            try {
+                if (typeof chrome === 'undefined' || !chrome.runtime) {
+                    throw new Error('扩展未加载');
+                }
+                
+                const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+                
+                if (tabs.length === 0) {
+                    throw new Error('未找到活动标签页');
+                }
+                
+                const tabId = tabs[0].id;
+                
+                // 测试DeepSeek平台（用户截图中选择的平台）
+                log('测试DeepSeek平台...');
+                const response = await new Promise((resolve, reject) => {
+                    chrome.tabs.sendMessage(tabId, { 
+                        action: 'testPlatformChange',
+                        platform: 'deepseek'
+                    }, (response) => {
+                        if (chrome.runtime.lastError) {
+                            reject(new Error(chrome.runtime.lastError.message));
+                        } else {
+                            resolve(response);
+                        }
+                    });
+                });
+                
+                log(`DeepSeek平台测试结果: ${JSON.stringify(response)}`);
+                
+                if (response && response.success) {
+                    log(`✅ DeepSeek平台测试成功，模型数量: ${response.modelCount}`, 'success');
+                    showResult('extension-results', `✅ DeepSeek平台测试成功！\n模型数量: ${response.modelCount}`, 'success');
+                } else {
+                    log('❌ DeepSeek平台测试失败', 'error');
+                    showResult('extension-results', `❌ DeepSeek平台测试失败: ${response.error}`, 'error');
+                }
+                
+            } catch (error) {
+                console.error('测试失败:', error);
+                log(`❌ 测试失败: ${error.message}`, 'error');
+                showResult('extension-results', `❌ 测试失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            log('页面加载完成，准备测试');
+            
+            // 添加平台选择事件监听器
+            document.getElementById('test-platform').addEventListener('change', testModelUpdate);
+            
+            log('平台选择事件监听器已添加');
+        });
+        
+        // 重写console.log以捕获日志
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            log(args.join(' '), 'info');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            log(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            log(args.join(' '), 'warn');
+        };
+    </script>
+</body>
+</html>
